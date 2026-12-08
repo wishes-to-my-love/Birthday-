@@ -1,11 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Happy Birthday bhabhi ji 🎉</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: black;
@@ -54,19 +60,53 @@ video {
   opacity: 0;
   transition: 0.5s;
   z-index: 3;
+  pointer-events: none;
 }
 
-.show {
+#gift.show {
   transform: translateX(-50%) scale(1);
   opacity: 1;
+}
+
+/* ===== START SCREEN ===== */
+#startScreen {
+  position: fixed;
+  inset: 0;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+#startBtn {
+  background: linear-gradient(45deg, #ff1493, #ff4500);
+  color: white;
+  border: none;
+  padding: 18px 30px;
+  border-radius: 30px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 20px #ff1493;
+}
+
+#startBtn:active {
+  transform: scale(0.95);
 }
 </style>
 </head>
 
 <body>
 
-<!-- TEXT -->
+<!-- ===== START SCREEN ===== -->
+<div id="startScreen">
+  <button id="startBtn">🎁 TAP TO START</button>
+</div>
+
+<!-- ===== BIRTHDAY WISH ===== -->
 <div id="wish">
+
   <b>Happy Birthday bhabhi ji 🎉</b><br><br>
 
   Aaj ka din sirf aapka hai… bas itna kehna hai ki aap hamesha khush rahein, safe rahein aur life me jo chahein wo sab mile.<br><br>
@@ -80,58 +120,75 @@ video {
   Ye meri taraf se aapke liye last wish hai… par dil se nikli hai ❤️<br><br>
 
   Happy Birthday once again 🎂
+
 </div>
 
-<!-- IMAGE -->
-<img id="photo" src="image500.png">
+<!-- ===== IMAGE ===== -->
+<img id="photo" src="image500.png" alt="bhabhi ji">
 
-<!-- VIDEO -->
-<video id="video" autoplay muted playsinline>
+<!-- ===== VIDEO ===== -->
+<video id="video" muted playsinline preload="auto">
   <source src="video.mp4" type="video/mp4">
 </video>
 
-<!-- AUDIO -->
-<audio id="song" autoplay loop>
+<!-- ===== MUSIC ===== -->
+<audio id="song" loop preload="auto">
   <source src="song.m4a" type="audio/mp4">
 </audio>
 
-<!-- GIFT -->
-<img id="gift" src="gift.png">
+<!-- ===== GIFT ===== -->
+<img id="gift" src="gift.png" alt="Birthday Gift">
 
 <script>
+
+/* ===== ELEMENTS ===== */
 const video = document.getElementById("video");
 const song = document.getElementById("song");
 const gift = document.getElementById("gift");
 
-/* ===== FORCE AUTO PLAY (NO TAP NEEDED) ===== */
-window.addEventListener("load", () => {
-  song.play().catch(() => {
-    // fallback hack
-    document.addEventListener("touchstart", () => song.play(), { once: true });
-  });
+const startScreen = document.getElementById("startScreen");
+const startBtn = document.getElementById("startBtn");
+
+/* ===== TAP TO START ===== */
+startBtn.addEventListener("click", async () => {
+
+  startBtn.innerText = "Loading...";
+
+  try {
+
+    await song.play();
+    await video.play();
+
+    startScreen.style.display = "none";
+
+  } catch (error) {
+
+    console.log("Playback error:", error);
+    startBtn.innerText = "TAP AGAIN 🎵";
+
+  }
+
 });
 
-/* ===== SYNC VIDEO + SONG ===== */
-video.addEventListener("play", () => {
-  song.currentTime = 0;
-  song.play().catch(()=>{});
-});
-
-/* ===== 16 sec GIFT ===== */
-let done = false;
+/* ===== GIFT AT 16 SECONDS ===== */
+let giftShown = false;
 
 video.addEventListener("timeupdate", () => {
-  if (!done && video.currentTime >= 16) {
-    done = true;
 
-    gift.style.display = "block";
-    setTimeout(() => gift.classList.add("show"), 100);
+  if (!giftShown && video.currentTime >= 16) {
+
+    giftShown = true;
+
+    gift.classList.add("show");
 
     setTimeout(() => {
-      gift.style.opacity = "0";
+      gift.classList.remove("show");
     }, 1500);
+
   }
+
 });
+
 </script>
 
 </body>
